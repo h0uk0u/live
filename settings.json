@@ -1,12 +1,12 @@
 {
   "sliders": {
     "bangs": 0,
-    "blue": 0,
+    "blue": -0.5,
     "breathe": 1,
     "hair": 1.72,
     "pitch": 0,
-    "red": 0,
-    "skirt": 1.23,
+    "red": -0.25,
+    "skirt": 2,
     "tilt": 0,
     "wind": 0,
     "yaw": 0
