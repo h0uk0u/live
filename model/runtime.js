@@ -48,6 +48,79 @@ function extendLeg(src,id,top=680){
  }
  return out
 }
+// Stock waist-length legs only. Keep the straps, outlines and footwear.
+function legCanvas(w,h){
+ const c=document.createElement('canvas');c.width=w;c.height=h;return c
+}
+function flatPart(src,id){
+ const w=src.width,h=src.height,left=id==='legL',cloth=id==='skirt'
+ const base=legCanvas(w,h),ctx=base.getContext('2d')
+ ctx.drawImage(src,0,0)
+ const pixels=ctx.getImageData(0,0,w,h),d=pixels.data
+ const mask=legCanvas(w,h),mc=mask.getContext('2d'),m=mc.createImageData(w,h)
+ for(let y=cloth?265:0;y<(cloth?h:left?684:655);y++){
+   for(let x=0;x<w;x++){
+     const k=(y*w+x)*4,r=d[k],g=d[k+1],b=d[k+2]
+     if(!d[k+3])continue
+     if(cloth){
+       // Remove skin-colored cutout remnants below the pleats.
+       if(y>=284 && r>170 && g>118 && r-g>14 && b>=g-20 && r>b+8)d[k+3]=0
+       continue
+     }
+     if(r>=172 && g>=113 && b>=112 && r>=g+4 && r>=b+2 && b<=g+37){
+       d[k]=255;d[k+1]=227;d[k+2]=222
+       m.data[k+3]=d[k+3]
+     }
+   }
+ }
+ ctx.putImageData(pixels,0,0);mc.putImageData(m,0,0)
+ return {base,mask}
+}
+function legLighting(actor){
+ const layers={}
+ for(const id of ['legL','legR','skirt']){
+   const src=actor.originals[id]
+   if(!src||src.height!==(id==='skirt'?339:911)||src.width!==({legL:190,legR:178,skirt:534})[id])return
+ }
+ for(const id of ['legL','legR','skirt']){
+   layers[id]=flatPart(actor.originals[id],id)
+   actor.originals[id]=actor.textures[id]=layers[id].base
+ }
+ const cast=legCanvas(534,500),ctx=cast.getContext('2d')
+ let last='',lastSkirt
+ return p=>{
+   const a=actor.adjust,sk=a.skirt||{},k=1+210*((p.skirt??1.2)-1.2)/252
+   const strength=Math.max(0,Math.min(1,p.legShadow??0.22))
+   const key=JSON.stringify([k,strength,sk,a.legL,a.legR,!!actor.custom.skirt,!!actor.custom.legL,!!actor.custom.legR])
+   if(last===key&&lastSkirt===actor.textures.skirt)return
+   lastSkirt=actor.textures.skirt
+   last=key
+   ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,534,500)
+   if(!sk.off && strength){
+     ctx.save();ctx.translate(0,53);ctx.scale(1,k);ctx.translate(267+(sk.x||0),116.5+(sk.y||0))
+     ctx.scale(sk.scale||1,sk.scale||1)
+     ctx.globalAlpha=.28
+     for(let j=4;j<=29;j+=3)ctx.drawImage(actor.textures.skirt,-267,-169.5+j/k,534,339)
+     ctx.restore()
+   }
+   for(const id of ['legL','legR']){
+     if(actor.custom[id])continue
+     const {base,mask}=layers[id],w=base.width,h=base.height
+     const out=legCanvas(w,h),c=out.getContext('2d'),adj=a[id]||{}
+     c.save();c.translate(w/2,h/2);c.scale(1/(adj.scale||1),1/(adj.scale||1))
+     c.translate(-w/2-(adj.x||0),-h/2-(adj.y||0))
+     c.drawImage(cast,id==='legL'?-82:-290,-80);c.restore()
+     c.globalCompositeOperation='source-in';c.fillStyle='rgba(149,60,83,'+strength+')';c.fillRect(0,0,w,h)
+     c.globalCompositeOperation='destination-in';c.drawImage(mask,0,0)
+     layers[id].shadow=out
+     const result=legCanvas(w,h),r=result.getContext('2d')
+     r.drawImage(base,0,0);r.drawImage(out,0,0)
+     actor.textures[id]=result
+   }
+   actor.legLayers=layers
+ }
+}
+
 const cameras={all:[-306,-243,1680,1881],solo:[63,-36,866,1662],bust:[37,-28,918,877],face:[278,-19,437,411]}
 function simple(ctx,t,m){
  const {xy,nx,ny,part}=m;let a=nx*4,b=ny*(nx+1)*4,x=xy[0],y=xy[1]
@@ -115,7 +188,7 @@ class Souka {
    return new Souka(canvas,data,originals,params)
  }
  constructor(canvas,model,originals,params={}){
-   this.canvas=canvas;this.model=model;this.originals=originals;this.textures={...originals};this.adjust={};this.custom={};this.meshes=model.parts.filter(x=>!x.hidden).map(makeMesh)
+   this.canvas=canvas;this.model=model;this.originals=originals;this.textures={...originals};this.adjust={};this.custom={};this.lightLegs=legLighting(this);this.meshes=model.parts.filter(x=>!x.hidden).map(makeMesh)
    this.rig=new Rig(params);this.params=this.rig.p;this.face=document.createElement('canvas');this.face.width=748;this.face.height=504
    this.ff=this.face.getContext('2d');this.textures.features=this.face
    this.gpu=webgl(canvas)
@@ -135,6 +208,7 @@ class Souka {
  }
  render(dt=0,frame){
    const s=this.rig.update(Math.min(dt,.1)),p=this.params,canvas=this.canvas
+   if(this.lightLegs)this.lightLegs(p)
    root.SoukaFace.drawFace(this.ff,this.textures,{...s,adjust:this.adjust})
    for(let m of this.meshes)deform(m,s,p,this.adjust[m.part.id])
    let [x,y,w,h]=frame||cameras[p.view==='all'&&!p.showL&&!p.showR?'solo':p.view]||cameras.all
