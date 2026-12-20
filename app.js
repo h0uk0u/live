@@ -147,7 +147,6 @@ async function brainReply(text) {
 /* ---- シーン（時間帯） ---- */
 function updateScene() {
   const h = new Date().getHours();
-  document.body.dataset.scene = h < 6 ? 'night' : h < 10 ? 'morning' : h < 17 ? 'day' : h < 20 ? 'evening' : 'night';
   $('#clock').textContent = new Date().toLocaleTimeString('ja-JP', { hour: '2-digit', minute: '2-digit' });
 }
 
