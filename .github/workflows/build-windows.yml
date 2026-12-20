@@ -1,0 +1,63 @@
+name: Build Windows app (Phase 3)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "phase3/**"
+      - ".github/workflows/build-windows.yml"
+      - ".github/scripts/reconstruct_assets.py"
+      - "model/assets.js"
+      - "icon.svg"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Reconstruct binary assets (parts and icons)
+        run: python .github/scripts/reconstruct_assets.py
+
+      - name: Run web tests
+        shell: pwsh
+        run: |
+          node phase3/tests/desktop.cjs
+          node phase3/tests/rig.cjs
+          node phase3/tests/chat.cjs
+
+      - name: Install Rust (stable, MSVC)
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache cargo
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            phase3/target
+          key: ${{ runner.os }}-cargo-${{ hashFiles('phase3/Cargo.toml') }}
+          restore-keys: ${{ runner.os }}-cargo-
+
+      - name: Build release exe
+        working-directory: phase3
+        run: cargo build --release
+
+      - name: Package exe
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force dist | Out-Null
+          Copy-Item phase3/target/release/souka-desktop.exe dist/Souka.exe
+          Copy-Item phase3/README.txt dist/README.txt
+          Get-Item dist/Souka.exe | Select-Object Name, Length
+
+      - name: Upload exe artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Souka-windows
+          path: dist/
+          retention-days: 30
