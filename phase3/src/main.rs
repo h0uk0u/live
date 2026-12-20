@@ -18,7 +18,7 @@ fn main(){
     .setup(|app|{
         let menu=Menu::new(app)?;
         for (id,label) in [
-            ("chat","会話する"),("recover","中央に戻す・操作を有効化"),("visible","表示 / 非表示"),
+            ("todo","Todo"),("chat","会話する"),("recover","中央に戻す・操作を有効化"),("visible","表示 / 非表示"),
             ("pass","クリック透過を有効化"),("input","クリック透過を解除"),
             ("top","最前面を切替"),("size","サイズを変更"),("swords","双剣を切替"),
             ("pose","表情を変更"),("breaks","休憩のお知らせを変更"),
@@ -35,6 +35,7 @@ fn main(){
                 "visible"=>if w.is_visible().unwrap_or(false){w.hide()}else{w.show()},
                 "recover"=>{recover(&w);return},
                 "pass"|"input"=>w.set_ignore_cursor_events(id=="pass").and_then(|_|w.emit("action",id)),
+                "todo"=>{if w.set_ignore_cursor_events(false).is_ok(){let _=w.emit("action","input");}let _=w.show();let _=w.set_focus();w.emit("action","todo")},
                 "chat"=>{let _=w.show();let _=w.set_focus();w.emit("action","chat")},
                 "top"=>w.set_always_on_top(!w.is_always_on_top().unwrap_or(true)),
                 "size"=>{

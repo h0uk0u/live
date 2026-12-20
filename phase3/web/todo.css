@@ -1,0 +1,26 @@
+#planner{color:#253557;font:14px/1.55 system-ui,sans-serif;box-sizing:border-box;width:min(440px,96vw);max-height:92dvh;overflow:auto;padding:clamp(10px,4vw,23px);background:#f7f9ff;border:1px solid #dae2fa;border-radius:20px;box-shadow:0 12px 60px #13295830;user-select:text}
+#planner::backdrop{background:#15294c4d}
+#planner input,#planner textarea,#planner button{box-sizing:border-box;font:inherit;color:inherit;border:1px solid #d8e0f4;padding:9px;border-radius:12px;background:white;min-width:0}
+#planner button{cursor:pointer;min-height:40px}
+#planner .bar,#planner .tabs,#newTask,#tasks>div{display:flex;gap:6px;align-items:center;margin:6px 0}
+#planner .bar{justify-content:space-between}
+#planner b{font-size:21px;margin-right:auto}
+#planner #linkState{color:#456294;font-size:12px}
+#planner #dismiss,#planner #back,#planner #forward{width:38px;font-size:20px;padding:2px}
+#planner .tabs button,#taskName,#tasks>div button:nth-child(2){flex:1}
+#planner button.on,#planner #newTask button{background:#385ac8;color:#fff}
+#planner #when{border:none;background:none;font-weight:650;padding:2px;font-size:13px}
+#planner progress{width:100%;accent-color:#3967de}
+#planner #tasks{margin:14px 0;color:#586d8e}
+#planner #tasks button:nth-child(2){text-align:left;overflow-wrap:anywhere;background:none;border:none}
+#planner #tasks .finished button:nth-child(2){text-decoration:line-through;opacity:.65}
+#planner #tasks button:first-child{color:#2958c4}
+#planner #tasks button:last-child{color:#bd4251}
+#planner #tasks .finished button:first-child{background:#dff4eb;color:#136748}
+#planner textarea,#planner #connect input{width:100%;font-size:16px;resize:vertical}
+#planner #taskName{font-size:16px}
+#planner label,#planner summary{display:block;font-weight:600;margin:9px 0}
+#planner summary{cursor:pointer;color:#385ac8}
+#planner #tip{color:#a14833}
+.todoReminder{position:fixed;bottom:12px;left:5%;width:90%;z-index:100;border:1px solid #c9d6ff;border-radius:14px;padding:12px;background:white;color:#21325d}
+@media(max-width:440px){#stage header{gap:3px;padding-inline:0}#stage header button{padding:7px;font-size:12px}#stage .brand h1{font-size:14px}#stage #clock{font-size:11px;margin-left:2px}}

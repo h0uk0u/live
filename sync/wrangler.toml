@@ -1,0 +1,9 @@
+name = "live-personal-todo"
+main = "worker.mjs"
+compatibility_date = "2025-06-01"
+[[durable_objects.bindings]]
+name = "PLANNER"
+class_name = "Planner"
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Planner"]

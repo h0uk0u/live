@@ -38,6 +38,7 @@ function tune(){
 }
 function expression(value){if(poses.includes(value))actor.set({expression:value})}
 function action(id){
+ if(id==='todo'){window.openPlanner?.();return}
  chat?.action(id)
  if(id==='pose')expression(poses[++pose%poses.length])
  if(id==='voice'){pref.voice=!pref.voice;stop();message(pref.voice?'読み上げ ON':'読み上げ OFF')}
