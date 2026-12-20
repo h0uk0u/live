@@ -1,5 +1,4 @@
-<!doctype html><html lang="ja"><meta charset="utf-8"><title>双華</title>
-<link rel="stylesheet" href="todo.css">
+<!doctype html><html lang="ja"><meta charset="utf-8"><title>Souka Desktop</title>
 <style>
 *{box-sizing:border-box}body{margin:0;overflow:hidden;background:transparent;color:#253455;font:14px/1.5 "Yu Gothic UI",sans-serif;user-select:none}
 canvas{width:100vw;height:calc(100vh - 65px);display:block;margin-top:65px;touch-action:none;cursor:move}
@@ -17,9 +16,25 @@ button:disabled{opacity:.55}button:hover{background:#cbd9fc}
 #bubble small{display:block;color:#86401f;font-size:11px}
 body:has(#panel:not([hidden])) canvas{cursor:default}
 body:has(#settings:not([hidden])) #bubble{max-height:75px}
+
+body{background:center/cover no-repeat}
+.day{background-image:url(Room/day.jpg)}
+.morning{background-image:linear-gradient(135deg,#ffcc8055,transparent),url(Room/day.jpg)}
+.evening{background-image:url(Room/evening.jpg)}
+.night{background-image:url(Room/night.jpg)}
+#adjust{position:fixed;right:3px;bottom:3px;width:min(96%,350px);max-height:65vh;overflow:auto;padding:0 9px 12px;background:#f8faffef;border:1px solid #bdcde6;border-radius:14px;font-size:12px}
+header{position:sticky;top:0;background:#f8faff;padding:6px 0;font-weight:bold;z-index:1}
+#adjust button{margin:2px;padding:5px}
+.faces{display:grid;grid-template-columns:repeat(auto-fit,minmax(52px,1fr))}
+.faces img{display:block;width:100%;height:38px;object-fit:contain}
+.row{display:flex;align-items:center;gap:4px}
+.row input{width:30%;padding:0}
+output{max-width:52px;overflow:auto}
+h4,summary{margin:9px 0;color:#36549e}summary{cursor:pointer}
+textarea{width:100%;height:86px;user-select:text}
 </style>
 <canvas id="avatar"></canvas><div id="bubble" role="status" hidden></div>
-<script src="face.js"></script><script src="rig.js"></script><script src="runtime.js"></script><section id="panel" hidden>
+<script src="live.js"></script><script src="face.js"></script><script src="rig.js"></script><script src="runtime.js"></script><section id="panel" hidden>
 <form id="settings" hidden>
 <label>会話URL（空欄で端末内）<input id="endpoint" autocomplete="off" spellcheck="false" placeholder="http://127.0.0.1:8000/chat"></label>
 <div>設定後は発言・直近の履歴・記憶を送信します。キーは入力しないでください。</div>
@@ -27,4 +42,4 @@ body:has(#settings:not([hidden])) #bubble{max-height:75px}
 <form id="form"><input id="question" maxlength="500" aria-label="メッセージ" autocomplete="off">
 <button type="button" id="mic" hidden>音声</button><button id="send">送信</button>
 <button type="button" id="config">設定</button><button type="button" id="close" aria-label="閉じる">×</button></form></section>
-<script src="chat.js"></script><script src="panel.js"></script><script src="todo.js"></script><script src="desktop.js"></script></html>
+<section hidden id="adjust"></section><script src="settings.js"></script><script src="chat.js"></script><script src="panel.js"></script><script src="desktop.js"></script></html>

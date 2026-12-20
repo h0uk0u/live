@@ -3,51 +3,6 @@
 'use strict'
 const {Rig,makeMesh,deform}=root.SoukaRig
 const image=url=>new Promise((resolve,reject)=>{const im=new Image;im.onload=()=>resolve(im);im.onerror=()=>reject(Error('画像を読み込めません'));im.src=url})
-// The stock legL cutout includes two red hem fragments. Bridge the shadow
-// between clean scanlines before meshing, so skirt movement cannot expose them.
-function cleanRightLeg(src){
- if(!src || src.width!==190 || src.height!==774)return src
- const out=document.createElement('canvas')
- out.width=src.width;out.height=src.height
- const ctx=out.getContext('2d')
- ctx.drawImage(src,0,0)
- const {data}=ctx.getImageData(96,80,1,1)
- if(data[0]<100 || data[1]>50 || data[2]>80)return src
- ctx.clearRect(0,71,190,19)
- ctx.clearRect(0,90,51,6);ctx.clearRect(159,90,31,6)
- ctx.clearRect(0,96,50,26);ctx.clearRect(161,96,29,26)
- ctx.drawImage(src,51,90,108,1,51,71,108,19)
- const fade=ctx.createLinearGradient(0,71,0,90)
- fade.addColorStop(0,'#edbec0');fade.addColorStop(1,'rgba(237,190,192,0)')
- ctx.fillStyle=fade;ctx.fillRect(51,71,108,19)
- ctx.fillStyle='#995f69'
- ctx.beginPath()
- ctx.moveTo(48.4,71);ctx.lineTo(50,96);ctx.lineTo(52,96);ctx.lineTo(51.5,71)
- ctx.closePath()
- ctx.moveTo(159,71);ctx.lineTo(159,96);ctx.lineTo(161,96);ctx.lineTo(160.8,71)
- ctx.fill()
- return out
-}
-// Continue each thigh up under the waistband. Keep all original world
-// coordinates below the join. The standard-size export crops only padding.
-function extendLeg(src,id,top=680){
- const left=id==='legL',y0=left?817:814,w=src.width
- const pad=y0-top,join=left?65:55
- const out=document.createElement('canvas')
- out.width=w;out.height=src.height+pad
- const c=out.getContext('2d')
- c.drawImage(src,0,pad)
- c.clearRect(0,0,w,pad+join)
- const [a,b]=left?[48,160]:[11,136]
- for(let row=0;row<pad+join;row++){
-   const t=(pad+join-row)/(y0+join-680)
-   const bend=Math.sin(Math.PI*t)
-   const l=Math.round(a+(left?30:3)*t-(left?16:5)*bend)
-   const r=Math.round(b+(left?23:-27)*t+(left?2:16)*bend)
-   c.drawImage(src,a,join,b-a+1,1,l,row,r-l+1,1)
- }
- return out
-}
 // Stock waist-length legs only. Keep the straps, outlines and footwear.
 function legCanvas(w,h){
  const c=document.createElement('canvas');c.width=w;c.height=h;return c
@@ -121,10 +76,36 @@ function legLighting(actor){
  }
 }
 
-const cameras={all:[-306,-243,1680,1881],solo:[63,-36,866,1662],bust:[37,-28,918,877],face:[278,-19,437,411]}
-function simple(ctx,t,m){
+// Camera envelopes use this model's opaque sword tips, not the source article's artboard.
+function camera(p,s){
+ const follow=Math.min(0,s.jump)
+ if(p.view==='face')return [264,-61+.92*follow,467,451]
+ if(p.view==='bust')return [14,-62+.82*follow,967,882]
+ if(!p.showL&&!p.showR)return [44,-141,904,1797]
+ const reach=p.showL?Math.max(0,p.red)*21:0
+ const w=p.showL?1776+reach*2:1510
+ const top=p.showR?-328-Math.max(0,-p.blue)*4:-139
+ const bottom=1650+Math.max(0,p.showL?-p.red*14:0,p.showR?-p.blue*9:0)
+ return [498-w/2,top,w,bottom-top]
+}
+function simple(ctx,t,m,p){
  const {xy,nx,ny,part}=m;let a=nx*4,b=ny*(nx+1)*4,x=xy[0],y=xy[1]
- ctx.save();ctx.globalAlpha=m.opacity;ctx.transform((xy[a]-x)/t.width,(xy[a+1]-y)/t.width,(xy[b]-x)/t.height,(xy[b+1]-y)/t.height,x,y)
+ if(part.id==='skirt'){
+   // Use the same waist anchor as the mesh and the skirt shadow.
+   const k=1+210*(p.skirt-1.2)/252,u=53/339*t.height
+   ctx.save();ctx.globalAlpha=m.opacity
+   ctx.translate(x,y);ctx.scale((xy[a]-x)/t.width,(xy[a]-x)*part.b[3]/part.b[2]/t.height)
+   ctx.drawImage(t,0,0,t.width,u,0,0,t.width,u+.45)
+   ctx.drawImage(t,0,u,t.width,t.height-u,0,u,t.width,(t.height-u)*k)
+   ctx.restore();return
+ }
+ // Fit the transform across the centre so local bends also read in the CPU fallback.
+ const middle=Math.floor(ny/2)*(nx+1)*4,midX=Math.floor(nx/2)*4
+ const xx=(xy[middle+a]-xy[middle])/t.width,yx=(xy[middle+a+1]-xy[middle+1])/t.width
+ const xy2=(xy[midX+b]-xy[midX])/t.height,yy=(xy[midX+b+1]-xy[midX+1])/t.height
+ const shiftX=xy[middle+midX]-xx*t.width*Math.floor(nx/2)/nx-xy2*t.height*Math.floor(ny/2)/ny
+ const shiftY=xy[middle+midX+1]-yx*t.width*Math.floor(nx/2)/nx-yy*t.height*Math.floor(ny/2)/ny
+ ctx.save();ctx.globalAlpha=m.opacity;ctx.transform(xx,yx,xy2,yy,shiftX,shiftY)
  ctx.drawImage(t,0,0);ctx.restore()
 }
 function webgl(canvas){
@@ -179,12 +160,6 @@ class Souka {
    const data=bundle?.model||await (await fetch(base+'model.json')).json()
    const originals={}
    await Promise.all(data.parts.map(async t=>{originals[t.id]=await image(bundle?bundle.textures[t.id]:base+'Parts/'+t.id+'.png')}))
-   originals.legL=cleanRightLeg(originals.legL)
-   // Preserve the original mesh and custom PNG coordinates in existing clients.
-   for(const [id,width,height,y] of [['legL',190,774,817],['legR',178,777,814]]){
-     const src=originals[id]
-     if(src?.width===width && src.height===height)originals[id]=extendLeg(src,id,y)
-   }
    return new Souka(canvas,data,originals,params)
  }
  constructor(canvas,model,originals,params={}){
@@ -211,26 +186,42 @@ class Souka {
    if(this.lightLegs)this.lightLegs(p)
    root.SoukaFace.drawFace(this.ff,this.textures,{...s,adjust:this.adjust})
    for(let m of this.meshes)deform(m,s,p,this.adjust[m.part.id])
-   let [x,y,w,h]=frame||cameras[p.view==='all'&&!p.showL&&!p.showR?'solo':p.view]||cameras.all
-   if(!frame&&p.view==='all'&&(p.showL||p.showR)){x-=Math.max(p.red,0)*10;y+=Math.min(p.blue,0)*6;w+=Math.max(p.red,0)*21+Math.max(p.blue,0)*21;h+=Math.max(0,-p.blue)*8}
-   let k=Math.min(canvas.width/w,canvas.height/h),X=x+(w-canvas.width/k)/2,Y=y+(h-canvas.height/k)/2
+   let target=frame||camera(p,s)
+   if(!frame){
+     const blend=!this.lastFrame||!this.smoothView?1:1-Math.exp(-dt*9)
+     if(blend===1)this.transition=0
+     if(this.lastFrame&&blend<1){
+       if(this.lastView!==p.view)this.transition=1
+       if(this.transition){
+        target=target.map((v,i)=>this.lastFrame[i]+(v-this.lastFrame[i])*blend)
+        this.transition*=1-blend;if(this.transition<.002)this.transition=0
+       }
+     }
+     this.lastFrame=target;this.lastView=p.view
+   }
+   let [x,y,w,h]=target
+   const pad=frame?0:Math.min(12*canvas.width/(canvas.clientWidth||canvas.width),canvas.height*.052)
+   let k=Math.min(canvas.width/w,(canvas.height-2*pad)/h),X=x+(w-canvas.width/k)/2,Y=y+(h-canvas.height/k)/2
+   this.viewport={X,Y,k,w:canvas.width/k,h:canvas.height/k}
    if(this.gpu)this.gpu(this.meshes,this.textures,[X,Y,k/canvas.width,k/canvas.height],p.mesh)
    else {
      let c=this.ctx;c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,canvas.width,canvas.height);c.setTransform(k,0,0,k,-X*k,-Y*k)
-     for(let m of this.meshes)if(m.opacity)simple(c,this.textures[m.part.id],m)
+     for(let m of this.meshes)if(m.opacity)simple(c,this.textures[m.part.id],m,p)
      if(p.mesh){c.lineWidth=1/k;c.strokeStyle='#20749b80';c.beginPath()
        for(const m of this.meshes)if(m.opacity)for(let i=0;i<m.i.length;i+=3){let a=m.i[i]*4,b=m.i[i+1]*4,f=m.i[i+2]*4;c.moveTo(m.xy[a],m.xy[a+1]);c.lineTo(m.xy[b],m.xy[b+1]);c.lineTo(m.xy[f],m.xy[f+1]);c.closePath()}c.stroke()}
    }
  }
  png(){
-   const c=this.canvas,prev=[c.width,c.height],camera=this.params.view==='all'?(this.params.showL||this.params.showR?[-411,-323,1964,2068]:cameras.solo):cameras[this.params.view]
+   const c=this.canvas,prev=[c.width,c.height],frame=camera(this.params,this.rig.frame)
    const k=this.params.view==='face'?4:this.params.view==='bust'?2:1
    try{
-     c.width=Math.round(camera[2]*k);c.height=Math.round(camera[3]*k);this.render(0,camera)
+     c.width=Math.round(frame[2]*k);c.height=Math.round(frame[3]*k);this.render(0,frame)
      return new Promise(resolve=>c.toBlob(resolve,'image/png'))
    }finally{[c.width,c.height]=prev;this.render()}
  }
 }
+Souka.camera=camera
 root.Souka=Souka
 })(globalThis);
+
 

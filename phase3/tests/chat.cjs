@@ -7,8 +7,19 @@ const post=async(url,payload)=>{calls.push({url,payload});return result()}
 const init=()=>create(db,post,clock)
 async function logic(){
  let b=init()
- for(const [q,face] of [['こんにちは','joy'],['ありがとう','joy'],['眠い','drowsy'],['疲れた','calm'],['雨かな','calm']])
+ for(const [q,face] of [['こんにちは','smile'],['ありがとう','joy'],['眠い','drowsy'],['疲れた','relieved'],['雨かな','calm']])
   assert.equal((await b.send(q)).expression,face)
+ for(const [q,reply,face] of [
+  ['おはよう','おはよー！今日は何するの？','smile'],
+  ['ただいま','おかえりー！お疲れさま。','joy'],
+  ['可愛い','えへへ、ほんと？もっと言って！','shy'],
+  ['行ってきます','いってらっしゃい！気をつけてね。','wink'],
+  ['疲れた','お疲れさま！無理しないで。お茶でも飲も？','relieved'],
+  ['おやすみ','おやすみー。いい夢見てね。','drowsy'],
+  ['眠い','ふぁ……少し休も？','drowsy']
+ ]){
+  const r=await b.send(q);assert.equal(r.reply,reply);assert.equal(r.expression,face)
+ }
  assert.match((await b.send('今何時？')).reply,/13時42分/)
  assert.equal(await b.send('  '),null)
  assert.match((await b.send('天気は？')).reply,/確認できない/)
@@ -50,7 +61,7 @@ async function ui(){
   nodes[id]={hidden:true,value:'',focus(){},blur(){},prepend(n){this.note=n}}
  const env={document:{getElementById:id=>nodes[id],addEventListener:(k,v)=>keys[k]=v,createElement:()=>({})},window:{},localStorage:db,SoukaChat:require('../web/chat.js')}
  vm.runInNewContext(fs.readFileSync(__dirname+'/../web/panel.js','utf8'),env)
- const canvas={},panel=env.window.installChat(canvas,{expression:v=>spoken.push(v),say:v=>spoken.push(v),message(){}},null)
+ const canvas={},panel=env.window.installChat(canvas,{thinking(){},stop(){},respond:r=>spoken.push(r.expression,r.reply),message(){}},null)
  canvas.ondblclick();assert(panel.open());assert(nodes.mic.hidden)
  keys.keydown({key:'Escape'});assert(!panel.open())
  panel.action('chat');assert(panel.open())
@@ -64,3 +75,23 @@ async function ui(){
  console.log('OK mocked UI / double click / Esc / tray / pass-through / speech adapter / fallback note')
 }
 logic().then(ui).catch(e=>{console.error(e);process.exitCode=1})
+
+async function cancellation(){
+ const store={getItem:()=>null,setItem(){}}
+ let finish
+ const calls=[]
+ const b=create(store,(_,payload)=>{
+  calls.push(payload)
+  return calls.length===1?new Promise(resolve=>finish=resolve):{reply:'おめでとう！'}
+ })
+ b.configure('https://example.org/chat')
+ const old=b.send('旧')
+ b.cancel()
+ assert.equal((await b.send('新')).expression,'joy')
+ finish({reply:'古い返答'})
+ assert.equal(await old,null)
+ await b.send('続き')
+ assert.deepEqual(calls[2].messages.map(m=>m.content),['新','おめでとう！','続き'])
+ console.log('OK cancelled response excluded from history')
+}
+cancellation().catch(e=>{console.error(e);process.exitCode=1})

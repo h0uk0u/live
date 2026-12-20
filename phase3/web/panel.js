@@ -7,7 +7,13 @@ window.installChat=(avatar,desktop,native)=>{
  let pass=false,busy=false,rec=null
  const hint=()=>input.placeholder=brain.endpoint()?'外部へ送信':'端末内で会話'
  hint()
+ let turn=0
+ function unlock(){
+  busy=input.disabled=get('send').disabled=get('config').disabled=mic.disabled=false
+ }
  function close(){
+  turn++;brain.cancel();desktop.stop();unlock()
+
   panel.hidden=true;settings.hidden=true;input.blur();rec?.abort()
  }
  function toggle(){
@@ -35,19 +41,20 @@ window.installChat=(avatar,desktop,native)=>{
   if(busy||pass||!settings.hidden||!input.value.trim())return
   rec?.abort();busy=true;input.disabled=true;get('send').disabled=true
   get('config').disabled=true;mic.disabled=true
-  const text=input.value;input.value=''
+  const token=++turn,text=input.value;input.value=''
   try{
-   if(brain.endpoint())desktop.message('応答を待っています…',10500)
+   desktop.thinking()
    const r=await brain.send(text)
-   desktop.expression(r.expression)
-   desktop.say(r.reply,r.kana)
+   if(token!==turn||!r)return
+   desktop.respond(r)
    if(r.fallback){
     const note=document.createElement('small')
     note.textContent='接続できないため端末内で応答'
     get('bubble').prepend(note)
    }
-  }finally{
-   busy=false;input.disabled=false;get('send').disabled=false;get('config').disabled=false;mic.disabled=false
+  }catch{if(token===turn){desktop.stop();desktop.message('応答できませんでした')}}finally{
+   if(token!==turn)return
+   unlock()
    if(!panel.hidden)input.focus()
   }
  }
@@ -69,6 +76,7 @@ window.installChat=(avatar,desktop,native)=>{
  })()
  return {open:()=>!panel.hidden,action(id){
   if(id==='chat')toggle()
+  if(id==='adjust')close()
   if(id==='pass'){pass=true;close()}
   if(id==='input')pass=false
  }}

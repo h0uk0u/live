@@ -1,4 +1,7 @@
-﻿双華　Windows常駐版　Phase 3 ／ 0.4.0
+﻿Windows常駐版　Phase 3 ／ 0.5.0　（キャラクター名・声は未決定）
+
+■ 更新元　Souka_Phase3_v0.4.0_updated.zip
+起動時の4種類の挨拶、端末内の台詞、記憶の返答、修正版の脚画像・配置を引き継ぎました。挨拶と励ましの表情はLive 2の指定を優先しています。
 
 ■ 初回ビルド
 Windows 11を想定したTauri 2ソースです。Windows上でのビルド・実機確認は未実施です。
@@ -23,13 +26,13 @@ Enterまたは「送信」で送り、Escまたは×で閉じます。入力欄�
 ■ 外部接続（任意）
 入力欄の「設定」からURLを入力して「保存」します。空欄で保存すると端末内に戻ります。例 http://127.0.0.1:8000/chat
 HTTPS、または同じPC上のlocalhost、127.0.0.1、[::1]宛てのHTTPを使用できます。URLに認証情報、クエリ、フラグメントは使用できません。
-保存後に通常の発言を送ると、現在の入力、同じ接続設定で成功した直近6往復、保存した記憶全件が指定先に送信されます。設定の保存とアプリ終了で会話履歴は消えます。記憶は消えません。信頼できる無料の接続先のみ指定してください。
+保存後に通常の発言を送ると、現在の入力、同じ接続設定で成功した直近6往復、保存した記憶全件が指定先に送信されます。履歴は旧版と同じく実行中のメモリ内のみです。接続先別に分けて保持し、同じURLへ戻すとその履歴を使います。終了時には失われます。記憶は消えません。信頼できる無料の接続先のみ指定してください。
 POST application/json の例
 {"messages":[{"role":"user","content":"こんにちは"}],"memories":["紅茶が好きなこと"]}
 応答例
-{"reply":"こんにちは！","expression":"joy"}
+{"reply":"こんにちは！","expression":"smile","motion":"nod"}
 {"choices":[{"message":{"content":"こんにちは！"}}]}
-後者は応答の読み取りのみ対応します。標準のOpenAIリクエスト形式や認証を自動生成しません。表情の省略や未知の値はcalmとして扱います。
+後者は応答の読み取りのみ対応します。標準のOpenAIリクエスト形式や認証を自動生成しません。expression、motion は任意です。省略や未知の値は返信から推定します。
 外部応答本文は512KiBまで、発話は4000 UTF-16単位までです。通信失敗、不正な応答、10秒のタイムアウト時は小さな注記を付けて端末内で回答します。外部への再送はしません。
 通信はRustのchat_postで行い、リダイレクトを追いません。WebViewのconnect-srcを広げる必要がないためCSPは変更していません。
 APIキーの入力・保存機能はありません。将来認証を追加する場合は、接続先を限定したローカル中継側でOSの資格情報管理から取得し、送信時にのみ付与する設計を想定しています。
@@ -43,23 +46,74 @@ APIキーの入力・保存機能はありません。将来認証を追加す�
 ・読み上げと休憩は初期オフです。読み上げはWebView2から利用できる端末内の日本語音声に限ります。音声がない場合は文字表示を利用してください。
 ・読み上げ、休憩間隔、双剣表示は端末内に保存します。クリック透過は起動時に解除します。
 
-■ Phase 1との接続
-Museの空間への接続、会話履歴の端末間同期は含みません。端末内の会話と記憶機能は利用できます。web/は既存モデルのコピーで、Muse側の変更は自動反映されません。
-後日、Phase 1から会話の出力を受け取る処理を同じWebView内に追加する場合は、web/desktop.jsの初期化後に次を利用できます。
 
-window.SoukaDesktop.expression("joy")
-window.SoukaDesktop.say("こんにちは", "こんにちは")
-window.SoukaDesktop.vowel("a")
-window.SoukaDesktop.vowel("rest")
-window.SoukaDesktop.stop()
+■ 旧版からの更新と部屋表示
+旧版をトレイから終了して更新します。アプリ識別子 local.souka.desktop、main ウィンドウ、desktop-v1、souka.mem.v1、souka.endpoint.v1 は維持しています。アプリデータを削除しないでください。旧版で永続化していない終了済みセッションの履歴は復元できません。
+トレイ「部屋表示 / 透過常駐」で同一の枠なしウィンドウに背景を表示します。別ウィンドウや別の保存先は作りません。朝6〜10時は昼画像に暖色を重ね、昼10〜17時、夕17〜20時、それ以外は夜です。添付には朝専用画像がありません。1分ごとに時刻を再判定します。
 
-expressionはcalm、joy、wink、surprise、shy、drowsyに対応。sayの第2引数はひらがなの読みで、口の動きは簡易タイミングです。
-Phase 1が音声を再生する場合は、こちらの読み上げをオフにしてmessage(文字列)とvowel(母音)を使います。
-外部のMuseから直接呼べるAPIは未設置です。会話用のポート開放や鍵の保存はしていません。
+■ 調整と設定の優先順位
+トレイ「キャラ調整」でサムネイル、モーションの試演、全身・上半身・顔、剣、スカート丈0.20〜2.00倍、声の高さ・速さ等を操作します。詳細28項目は操作すると固定され、↺ で自動制御に戻ります。調整は随時保存します。
+「書き出す」でテキスト欄にJSONを選択表示します。Ctrl+Cでコピーし、戻すときは貼り付けて「読み込む」を押します。Web版の10個のsliders、5個のtoggles、view、voice.pitch/rateが必要です。手動固定中のParam項目はslidersに追加します。数値は入出力時に丸めず、範囲外でも保存します。描画や音声、スライダーの可動域には上限・下限があります。
+起動直後は保存値を使用し、Rustが https://h0uk0u.github.io/live/settings.json だけをGETします（5秒、64KiB、転送なし、記憶や発言の送信なし）。成功時は公開値を優先し保存します。手元の固定項目は公開値にない場合保持します。読み上げのオン・オフは取得対象外です。取得失敗、不正形式、取得待ち中の調整時は現在値を維持します。オフラインでも起動可能です。
 
-■ 動作確認
-開発用のテストはNode.jsで node tests/desktop.cjs と node tests/rig.cjs と node tests/chat.cjs を実行します。
-Windowsでの確認項目は、背景透過、ドラッグ、最前面、クリック透過と解除、二重起動からの復帰、トレイ終了、休憩通知、ログイン起動の登録と解除です。
+■ 返答と合図
+明るく世話焼きな口調で、挨拶はsmile＋nod、達成はjoy＋jump、疲れへの励ましはrelieved＋nod。待機中はnervous＋tilt。確定した単一のJSON返信のみを演出します。Esc、×、パネルを閉じる操作で発話を停止し、遅れて届く返信を破棄します。送信済みのHTTPリクエスト自体は取り消せません。
+音声は初期オフ。オンのときも端末内の日本語音声が利用可能な場合だけ読み上げます。特定の声は指定しません。かなの母音と簡易タイマーを使い、読みがない漢字・英数字には仮の口形を当てます。厳密な音素同期ではありません。
+同じWebView内で初期化後に呼ぶ例
+window.SoukaDesktop.cue({id:"reply-1",expression:"smile",motion:"nod",text:"こんにちは！",params:{ParamAngleX:5},holdSec:4})
+window.SoukaDesktop.cue({id:"clear-1",holdSec:null})
+同一実行中は同じidを再実行しません。省略時と4は4秒、0は保持、nullは即解除です。モーションは1回のみ。新しい合図で中断し、解除時は手動設定へ戻ります。会話からの自動演出は長文のため保持時間を延ばします。外部の待受ポートはありません。
+表情 calm / smile / joy / wink / surprise / shy / angry / sad / nervous / relieved / tsun / drowsy / sleep
+動き nod / tilt / talk / breeze / jump
+従来の expression、say、message、vowel、look、stop も使用可能です。exportSettings() でオブジェクトを取得し、importSettings(オブジェクト) で適用できます。
 
-■ 未検証事項
-Windows 11実機・Rustのビルドは未確認です。WebView2のドラッグとダブルクリック、IMEの変換確定、透過・トレイ・自動起動、実際の再起動後の記憶、マイク・音声・口パク、実際のHTTP接続は未検証です。Node.jsのテストではUIと通信・時刻・保存先を模擬しています。
+■ 実施した検証（Linux）
+展開先のPhase3で次のコマンドを実行します。Node.js 22以降を推奨します。
+node tests/desktop.cjs
+node tests/rig.cjs
+node tests/chat.cjs
+node tests/integration.cjs
+python tests/overlap.py   （追加検査のみ Python 3、NumPy、Pillow が必要）
+Nodeの4本は合格。合図の重複、解除・復元、設定取得失敗と競合、音声選択、旧応答の破棄、HTMLの読込順、調整画面等を確認しました。DOM・Canvas・通信・Tauri・音声・時刻・保存先にはテスト用の代替実装を使用しています。
+全13表情で丈0.20倍と2.00倍を切り替え、2080フレーム、20,130,240三角形で反転0。両脚の下端1591、スカートと腿ベルトより奥の順序を確認。最短丈の5モーション計225フレームではPNGの不透明部とメッシュ座標を使い、脚上端を横3画素おきに検査しました。最小重なり約9.21モデル単位。全条件の実画面を保証するものではありません。
+
+■ 未確認の項目
+Windows環境とRust/Cargoがなく、コンパイル未実施、exeは同梱していません。ブラウザ本体も利用できず、実描画は未確認です。
+Windows実機でのビルド・起動、既存データ引き継ぎ、WebView2のCanvas 2D・WebGL2、脚と服の見え方、表情・口パク・音声同期、端末内TTSと認識、マイク許可、IME入力、透過・部屋切替・最前面・ドラッグ・クリック透過・サイズ・剣、トレイ操作と復帰、二重起動、ログイン起動、実時間の挨拶・通知、公開設定取得と実際のHTTP通信は未確認です。
+
+■ 変更・追加ファイル（v0.4.0_updatedとの差分）
+変更　Cargo.toml
+変更　README.txt
+変更　src/main.rs
+変更　tauri.conf.json
+変更　tests/chat.cjs
+変更　tests/desktop.cjs
+追加　tests/integration.cjs
+追加　tests/overlap.py
+変更　tests/rig.cjs
+変更　web/Parts/skirt.png
+追加　web/Room/day.jpg
+追加　web/Room/evening.jpg
+追加　web/Room/night.jpg
+変更　web/chat.js
+変更　web/desktop.js
+変更　web/face.js
+変更　web/index.html
+追加　web/live.js
+変更　web/panel.js
+変更　web/rig.js
+変更　web/runtime.js
+追加　web/settings.js
+追加　web/thumb/angry.png
+追加　web/thumb/calm.png
+追加　web/thumb/drowsy.png
+追加　web/thumb/joy.png
+追加　web/thumb/nervous.png
+追加　web/thumb/relieved.png
+追加　web/thumb/sad.png
+追加　web/thumb/shy.png
+追加　web/thumb/sleep.png
+追加　web/thumb/smile.png
+追加　web/thumb/surprise.png
+追加　web/thumb/tsun.png
+追加　web/thumb/wink.png

@@ -14,16 +14,17 @@ function drawFace(c,tex,s={}){
  c.restore()
  for(const left of [true,false]){
    const side=left?1:-1, cl=left?blinkL:blinkR, corner=left?'L':'R'
-   const a=Math.min(1.22,Math.max(0,1-cl)*(.87-.13*smile+.21*surprise-.15*sad))
+   const eye=s["eyeSmile"+corner]??smile, browY=s["brow"+corner]??brow
+   const a=Math.min(1.22,Math.max(0,1-cl)*(.87-.13*eye+.21*surprise-.15*sad))
    c.save()
    c.translate(left?459:536,left?200:198.65)
    c.scale(side*(1-.105*Math.max(0,yaw*side)),1)
-   const curve=6-4.7*smile, u1=curve-(19.5+7*smile)*a-4*smile, u2=curve-(20.2+6*smile)*a-5*smile
+   const curve=7-7.5*eye, u1=curve-(20.5+5*eye)*a-4*eye, u2=curve-(21+4*eye)*a-5*eye
    const outer=5.5-10.2*a, inner=5.5-2.6*a, lower=5.5+9.6*a
    const lid=()=>{move(-21.3,outer);C(-14,u1,10,u2,19.8,inner)}
    const sclera=()=>{begin();lid();C(15,lower+.2, -10,lower+2,-16,lower-2.8);Q(-19,lower-5,-21.3,outer);c.closePath()}
    // Brow narrows towards its outer edge.
-   c.save();c.translate(0,3.8*sad-3*surprise-4*brow-2.4*smile)
+   c.save();c.translate(0,3.8*sad-3*surprise-6*browY-2.4*eye);c.translate(0,-28);c.rotate(.36*(s["angle"+corner]||0));c.translate(0,28)
    begin();move(-19,-26+3*sad);Q(-4,-33-3*sad,15,-28-7*sad+5*brow);Q(17,-26-6*sad+5*brow,13,-26-6*sad+5*brow);Q(-3,-31-4*sad,-19,-26+3*sad);fill('#57455c');c.restore()
    if(a>.06){
      c.save();c.globalAlpha=Math.min(1,1.5*a)
@@ -53,7 +54,7 @@ function drawFace(c,tex,s={}){
    c.restore()
  }
  c.save();c.translate(498+yaw*1.35,246.1+pitch*.4)
- const w=16.1*wide*(1-.25*surprise), h=16*open, lift=3.5*smile-2.55*sad+.32
+ const w=16.1*wide*(1-.25*surprise), h=16*open, lift=3.85*(s.form??smile)-.5*sad+.32
  const upper=()=>{move(-w,-lift);C(-.62*w,.5-.24*h,.58*w,.5-.24*h,w,-lift)}
  if(h>.85){
    begin();upper();C(.8*w,h*1.1,-.8*w,h*1.1,-w,-lift);fill('#873d5d')

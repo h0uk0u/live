@@ -48,6 +48,16 @@ def main():
         f.write(header + entry + icon_png)
     print("icons: icon.png, icon.ico")
 
+    extra_path = os.path.join(ROOT, "phase3", "assets-extra.json")
+    if os.path.exists(extra_path):
+        extra = json.load(open(extra_path, encoding="utf-8"))
+        for rel, b64 in extra.items():
+            target = os.path.join(ROOT, rel)
+            os.makedirs(os.path.dirname(target), exist_ok=True)
+            with open(target, "wb") as f:
+                f.write(base64.b64decode(b64))
+        print(f"extra: {len(extra)}")
+
 
 if __name__ == "__main__":
     main()
