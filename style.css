@@ -66,3 +66,12 @@ button:active{transform:scale(.97)}
   footer{display:none}
   #bubble{font-size:13px}
 }
+
+/* スマホ版レイアウト調整2：キャラが吹き出し・ヘッダーに隠れないように */
+@media (max-width:760px){
+  #stage{flex:none;height:64dvh;min-height:0}
+  #panel{flex:1;min-height:0}
+  .brand{background:#ffffffcc;border-radius:999px;padding:5px 12px;backdrop-filter:blur(6px)}
+  #bubble{top:auto;bottom:6px;max-width:88%;font-size:13.5px;padding:7px 12px}
+  #log{min-height:0}
+}

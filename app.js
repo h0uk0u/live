@@ -191,8 +191,12 @@ async function init() {
   };
   resize();
   addEventListener('resize', resize);
+  addEventListener('orientationchange', () => setTimeout(resize, 60));
+  if (window.ResizeObserver) new ResizeObserver(resize).observe(canvas.parentElement);
+  if (window.visualViewport) visualViewport.addEventListener('resize', resize);
   try {
     actor = await Souka.create(canvas, window.SOUKA_ASSET ? { bundle: window.SOUKA_ASSET } : { base: './model/' });
+    resize();
     actor.set({ view: state.view, expression: 'calm' });
     $('#loading').remove();
     bubble('やっほー！話しかけてね。');
