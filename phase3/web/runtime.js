@@ -28,6 +28,26 @@ function cleanRightLeg(src){
  ctx.fill()
  return out
 }
+// Continue each thigh up under the waistband. Keep all original world
+// coordinates below the join. The standard-size export crops only padding.
+function extendLeg(src,id,top=680){
+ const left=id==='legL',y0=left?817:814,w=src.width
+ const pad=y0-top,join=left?65:55
+ const out=document.createElement('canvas')
+ out.width=w;out.height=src.height+pad
+ const c=out.getContext('2d')
+ c.drawImage(src,0,pad)
+ c.clearRect(0,0,w,pad+join)
+ const [a,b]=left?[48,160]:[11,136]
+ for(let row=0;row<pad+join;row++){
+   const t=(pad+join-row)/(y0+join-680)
+   const bend=Math.sin(Math.PI*t)
+   const l=Math.round(a+(left?30:3)*t-(left?16:5)*bend)
+   const r=Math.round(b+(left?23:-27)*t+(left?2:16)*bend)
+   c.drawImage(src,a,join,b-a+1,1,l,row,r-l+1,1)
+ }
+ return out
+}
 const cameras={all:[-306,-243,1680,1881],solo:[63,-36,866,1662],bust:[37,-28,918,877],face:[278,-19,437,411]}
 function simple(ctx,t,m){
  const {xy,nx,ny,part}=m;let a=nx*4,b=ny*(nx+1)*4,x=xy[0],y=xy[1]
@@ -87,6 +107,11 @@ class Souka {
    const originals={}
    await Promise.all(data.parts.map(async t=>{originals[t.id]=await image(bundle?bundle.textures[t.id]:base+'Parts/'+t.id+'.png')}))
    originals.legL=cleanRightLeg(originals.legL)
+   // Preserve the original mesh and custom PNG coordinates in existing clients.
+   for(const [id,width,height,y] of [['legL',190,774,817],['legR',178,777,814]]){
+     const src=originals[id]
+     if(src?.width===width && src.height===height)originals[id]=extendLeg(src,id,y)
+   }
    return new Souka(canvas,data,originals,params)
  }
  constructor(canvas,model,originals,params={}){
