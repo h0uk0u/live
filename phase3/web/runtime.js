@@ -3,6 +3,31 @@
 'use strict'
 const {Rig,makeMesh,deform}=root.SoukaRig
 const image=url=>new Promise((resolve,reject)=>{const im=new Image;im.onload=()=>resolve(im);im.onerror=()=>reject(Error('画像を読み込めません'));im.src=url})
+// The stock legL cutout includes two red hem fragments. Bridge the shadow
+// between clean scanlines before meshing, so skirt movement cannot expose them.
+function cleanRightLeg(src){
+ if(!src || src.width!==190 || src.height!==774)return src
+ const out=document.createElement('canvas')
+ out.width=src.width;out.height=src.height
+ const ctx=out.getContext('2d')
+ ctx.drawImage(src,0,0)
+ const {data}=ctx.getImageData(96,80,1,1)
+ if(data[0]<100 || data[1]>50 || data[2]>80)return src
+ ctx.clearRect(0,71,190,19)
+ ctx.clearRect(0,90,51,6);ctx.clearRect(159,90,31,6)
+ ctx.clearRect(0,96,50,26);ctx.clearRect(161,96,29,26)
+ ctx.drawImage(src,51,90,108,1,51,71,108,19)
+ const fade=ctx.createLinearGradient(0,71,0,90)
+ fade.addColorStop(0,'#edbec0');fade.addColorStop(1,'rgba(237,190,192,0)')
+ ctx.fillStyle=fade;ctx.fillRect(51,71,108,19)
+ ctx.fillStyle='#995f69'
+ ctx.beginPath()
+ ctx.moveTo(48.4,71);ctx.lineTo(50,96);ctx.lineTo(52,96);ctx.lineTo(51.5,71)
+ ctx.closePath()
+ ctx.moveTo(159,71);ctx.lineTo(159,96);ctx.lineTo(161,96);ctx.lineTo(160.8,71)
+ ctx.fill()
+ return out
+}
 const cameras={all:[-306,-243,1680,1881],solo:[63,-36,866,1662],bust:[37,-28,918,877],face:[278,-19,437,411]}
 function simple(ctx,t,m){
  const {xy,nx,ny,part}=m;let a=nx*4,b=ny*(nx+1)*4,x=xy[0],y=xy[1]
@@ -61,6 +86,7 @@ class Souka {
    const data=bundle?.model||await (await fetch(base+'model.json')).json()
    const originals={}
    await Promise.all(data.parts.map(async t=>{originals[t.id]=await image(bundle?bundle.textures[t.id]:base+'Parts/'+t.id+'.png')}))
+   originals.legL=cleanRightLeg(originals.legL)
    return new Souka(canvas,data,originals,params)
  }
  constructor(canvas,model,originals,params={}){
