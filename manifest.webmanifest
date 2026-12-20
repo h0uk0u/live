@@ -1,0 +1,19 @@
+{
+  "name": "2Dキャラクター（名前未定）",
+  "short_name": "キャラ",
+  "lang": "ja",
+  "start_url": ".",
+  "scope": ".",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#e6edfb",
+  "theme_color": "#e6edfb",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
