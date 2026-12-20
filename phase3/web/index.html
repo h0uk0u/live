@@ -1,0 +1,29 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><title>双華</title>
+<style>
+*{box-sizing:border-box}body{margin:0;overflow:hidden;background:transparent;color:#253455;font:14px/1.5 "Yu Gothic UI",sans-serif;user-select:none}
+canvas{width:100vw;height:calc(100vh - 65px);display:block;margin-top:65px;touch-action:none;cursor:move}
+#bubble{position:fixed;top:6px;left:50%;transform:translateX(-50%);max-width:95%;width:max-content;padding:9px 17px;border:1px solid #bdcde6;border-radius:20px 20px 20px 4px;background:#fffffff5;box-shadow:0 3px 9px #15234720;white-space:pre-wrap;overflow-wrap:anywhere;max-height:140px;overflow:auto}
+
+[hidden]{display:none!important}
+#panel{position:fixed;bottom:6px;left:6px;right:6px;background:#f8fafffa;border:1px solid #abbfe3;padding:6px;border-radius:16px;box-shadow:0 2px 6px #17234b26}
+#form{display:flex;gap:3px}input,button{font:inherit;color:inherit;border:0;border-radius:10px;padding:6px;min-width:0}
+input{background:white;border:1px solid #ccd5ec;flex:1;user-select:text}
+button{cursor:pointer;white-space:nowrap;background:#e3ebff;font-size:12px}
+button:disabled{opacity:.55}button:hover{background:#cbd9fc}
+#send,#save{background:#344fa6;color:white}
+#settings{font-size:12px;padding:4px}
+#endpoint{width:100%;margin:4px 0}#warning{color:#9d294b}
+#bubble small{display:block;color:#86401f;font-size:11px}
+body:has(#panel:not([hidden])) canvas{cursor:default}
+body:has(#settings:not([hidden])) #bubble{max-height:75px}
+</style>
+<canvas id="avatar"></canvas><div id="bubble" role="status" hidden></div>
+<script src="face.js"></script><script src="rig.js"></script><script src="runtime.js"></script><section id="panel" hidden>
+<form id="settings" hidden>
+<label>会話URL（空欄で端末内）<input id="endpoint" autocomplete="off" spellcheck="false" placeholder="http://127.0.0.1:8000/chat"></label>
+<div>設定後は発言・直近の履歴・記憶を送信します。キーは入力しないでください。</div>
+<button id="save">保存</button> <span id="warning" role="alert"></span></form>
+<form id="form"><input id="question" maxlength="500" aria-label="メッセージ" autocomplete="off">
+<button type="button" id="mic" hidden>音声</button><button id="send">送信</button>
+<button type="button" id="config">設定</button><button type="button" id="close" aria-label="閉じる">×</button></form></section>
+<script src="chat.js"></script><script src="panel.js"></script><script src="desktop.js"></script></html>
