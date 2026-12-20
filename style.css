@@ -36,3 +36,33 @@ button:active{transform:scale(.97)}
   #stage{flex:1.2}
   #panel{width:auto;flex:1;border-left:none;border-top:1px solid #2739601a;min-height:0}
 }
+
+/* スマホ版レイアウト調整 */
+@media (max-width:760px){
+  #stage{flex:1.55;padding-left:8px;padding-right:8px}
+  header{padding:6px 2px}
+  .brand h1{font-size:15px}
+  .brand span{font-size:12px;margin-left:6px}
+  #voiceBtn{padding:6px 10px;font-size:13px}
+  #bubble{top:4px;max-width:94%;font-size:14px;padding:8px 12px;border-radius:14px}
+  footer{gap:6px;padding:6px 0 calc(6px + env(safe-area-inset-bottom))}
+  .row{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding-bottom:2px}
+  .row::-webkit-scrollbar{display:none}
+  .row button{flex:0 0 auto;padding:6px 12px;font-size:13px}
+  #exprs button{padding:3px 10px 3px 3px}
+  #exprs img{width:28px;height:28px}
+  #panel{flex:1;padding:8px 10px calc(8px + env(safe-area-inset-bottom))}
+  #log{gap:6px;padding:2px}
+  .msg{font-size:13.5px;padding:7px 11px}
+  #chatForm{margin-top:8px;gap:6px}
+  #chatInput{font-size:16px;padding:9px 13px}
+  #sendBtn,#micBtn{flex:0 0 auto;padding:9px 14px}
+  #settings{margin-top:8px}
+}
+@media (max-width:760px) and (orientation:landscape){
+  #app{flex-direction:row}
+  #stage{flex:1.3}
+  #panel{width:min(340px,44vw);flex:none;border-top:none;border-left:1px solid #2739601a}
+  footer{display:none}
+  #bubble{font-size:13px}
+}
