@@ -10,14 +10,18 @@ function validate(raw){
 }
 const answer=(reply,expression='calm',kana='')=>({reply,expression,kana})
 function local(text,date){
- if(/ありがと|感謝/.test(text))return answer('どういたしまして。','joy')
- if(/おやすみ|ねむい|眠い/.test(text))return answer('少し目を休めませんか？','drowsy','すこしめをやすめませんか')
- if(/疲れ|つかれ|しんどい/.test(text))return answer('お疲れさまです。ひと息入れましょう。','shy','おつかれさまです。ひといきいれましょう')
- if(/天気|雨|晴れ|気温/.test(text))return answer('端末内では最新の天気を確認できません。')
- if(/何時|時間|時刻|なんじ/.test(text))return answer('今は'+date.getHours()+'時'+date.getMinutes()+'分です。')
+ if(/ありがと|感謝/.test(text))return answer('どういたしまして！役に立ててうれしいな。','joy')
+ if(/かわいい|可愛い|すごい|えらい/.test(text))return answer('えへへ、ほんと？もっと言って！','shy')
+ if(/おやすみ/.test(text))return answer('おやすみー。いい夢見てね。','drowsy')
+ if(/ねむい|眠い/.test(text))return answer('ふぁ……少し休も？','drowsy')
+ if(/疲れ|つかれ|しんどい/.test(text))return answer('お疲れさま！無理しないで。お茶でも飲も？','calm')
+ if(/ただいま/.test(text))return answer('おかえりー！お疲れさま。','joy')
+ if(/いってきます|行ってきます/.test(text))return answer('いってらっしゃい！気をつけてね。','wink')
+ if(/天気|雨|晴れ|気温/.test(text))return answer('端末内では最新の天気を確認できないんだ。窓の外、どう見える？')
+ if(/何時|時間|時刻|なんじ/.test(text))return answer('今は'+date.getHours()+'時'+date.getMinutes()+'分だよ！')
  const greeting=text.match(/おはよう|こんにちは|こんばんは|やっほー/)
- if(greeting)return answer(greeting[0]+'！','joy')
- return answer('もう少し詳しく教えてもらえますか？')
+ if(greeting)return answer(greeting[0]==='おはよう'?'おはよー！今日は何するの？':greeting[0]+'！待ってたよ。','joy')
+ return answer('うんうん、聞いてるよ！もう少し教えて？')
 }
 function create(storage,post,clock=()=>new Date(),timers=globalThis){
  let url='',mem=[],history=[]
@@ -30,13 +34,13 @@ function create(storage,post,clock=()=>new Date(),timers=globalThis){
  async function send(input){
   const text=input.trim()
   if(!text)return null
-  if(/^(何|なに)を(覚|おぼ)えて/.test(text))return answer(mem.length?mem.join('、'):'まだ記憶はありません。')
+  if(/^(何|なに)を(覚|おぼ)えて/.test(text))return answer(mem.length?'覚えてるのは、'+mem.join('、')+'だよ！':'まだ何も覚えてないよ。「〜を覚えて」って言ってね。')
   const remember=text.match(/^(.+?)を(?:覚|おぼ)えて(?:おいて|ください|ね)?[。！!？?]*$/)
   if(remember){
    const item=remember[1].trim()
    if(!item)return answer('覚える内容を入力してください。')
    const next=[...new Set([...mem,item])]
-   try{storage.setItem(key,JSON.stringify(next));mem=next;return answer('覚えました。','wink','おぼえました')}
+   try{storage.setItem(key,JSON.stringify(next));mem=next;return answer('覚えたよ！忘れないからね。','wink','おぼえたよ')}
    catch{return answer('記憶を保存できませんでした。','surprise')}
   }
   if(!url)return local(text,clock())

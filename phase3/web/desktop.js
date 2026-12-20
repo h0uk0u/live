@@ -65,7 +65,7 @@ if(native){
 }
 tune()
 const h=new Date().getHours()
-say(h<5?'夜ふかしですね。':h<11?'おはようございます。':h<18?'こんにちは。':'こんばんは。',h<5?'よふかしですね':h<11?'おはようございます':h<18?'こんにちは':'こんばんは')
+say(h<5?'ふぁ……夜ふかしだね。無理しないでね。':h<11?'おはよー！今日は何するの？':h<18?'やっほー！待ってたよ。':'こんばんは！今日はどうだった？',h<5?'ふぁ、よふかしだね。むりしないでね':h<11?'おはよー！きょうはなにするの':h<18?'やっほー！まってたよ':'こんばんは！きょうはどうだった')
 function draw(t){if(t-frameTime>=32){actor.render((t-frameTime)/1000);frameTime=t}requestAnimationFrame(draw)}
 requestAnimationFrame(draw)
 })().catch(e=>{const b=document.querySelector('#bubble');b.hidden=false;b.textContent='起動エラー '+e.message})

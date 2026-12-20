@@ -103,24 +103,38 @@ function ruleReply(text) {
   if (remember && remember[1].length > 1) {
     state.memories.push(remember[1].trim());
     persist(); renderMemories();
-    return { reply: 'うん、覚えたよ。', expression: 'joy' };
+    return { reply: 'うん、覚えたよ！忘れないからね。', expression: 'joy' };
   }
   if (/覚えてる|覚えている|記憶/.test(t)) {
     return state.memories.length
       ? { reply: '覚えているのは、' + state.memories.join('、') + '。', expression: 'calm' }
       : { reply: 'まだ何も覚えていないよ。「〜を覚えて」って言ってね。', expression: 'calm' };
   }
-  if (/かわいい|可愛い|すごい|えらい|好き|ありがとう/.test(t)) return { reply: 'えへへ、ありがとう。', expression: 'shy' };
-  if (/おはよう/.test(t)) return { reply: 'おはよう。今日もよろしくね。', expression: 'joy' };
-  if (/こんばんは|おやすみ/.test(t)) return { reply: 'こんばんは。ゆっくり休んでね。', expression: 'drowsy' };
-  if (/こんにちは|やっほ|hello/i.test(t)) return { reply: 'こんにちは。', expression: 'joy' };
-  if (/名前|だれ|誰/.test(t)) return { reply: '名前はまだ決まっていないんだ。決まったら教えてね。', expression: 'calm' };
-  if (/眠|つかれ|疲れ/.test(t)) return { reply: '無理しないで、少し休もう。', expression: 'drowsy' };
+  if (/かわいい|可愛い|すごい|えらい/.test(t)) return { reply: 'えへへ、ほんと？ もっと言って！', expression: 'shy' };
+  if (/好き|大好き/.test(t)) return { reply: 'わたしも好きだよ！ えへへ。', expression: 'joy' };
+  if (/ありがとう/.test(t)) return { reply: 'どういたしまして！ 役に立ててうれしいな。', expression: 'joy' };
+  if (/おはよう/.test(t)) return { reply: 'おはよー！今日は何するの？', expression: 'joy' };
+  if (/ただいま/.test(t)) return { reply: 'おかえりー！お疲れさま。ゆっくりしてね。', expression: 'joy' };
+  if (/いってきます|行ってきます/.test(t)) return { reply: 'いってらっしゃい！気をつけてね。', expression: 'wink' };
+  if (/おやすみ/.test(t)) return { reply: 'おやすみー。いい夢見てね。', expression: 'drowsy' };
+  if (/こんばんは/.test(t)) return { reply: 'こんばんは！今日はどうだった？', expression: 'joy' };
+  if (/こんにちは|やっほ|hello/i.test(t)) return { reply: 'やっほー！待ってたよ。', expression: 'joy' };
+  if (/名前|だれ|誰/.test(t)) return { reply: '名前はまだ決まってないんだ。決めてくれたらうれしいな。', expression: 'calm' };
+  if (/眠|ねむ/.test(t)) return { reply: 'ふぁ……わたしも眠くなってきた。少し休も？', expression: 'drowsy' };
+  if (/つかれ|疲れ|しんどい/.test(t)) return { reply: 'お疲れさま！無理しないで。お茶でも飲も？', expression: 'calm' };
+  if (/お腹|おなか|腹減|ごはん|ご飯|食べ/.test(t)) return { reply: 'お腹すいたの？ ちゃんと食べてね。何食べるの？', expression: 'surprise' };
+  if (/寒い|さむい/.test(t)) return { reply: '寒いねー。暖かくしてね。', expression: 'calm' };
+  if (/暑い|あつい/.test(t)) return { reply: '暑いねー。水分とってね。', expression: 'calm' };
+  if (/暇|ひま|退屈/.test(t)) return { reply: 'じゃあお話しよ！最近どう？', expression: 'wink' };
+  if (/がんば|頑張/.test(t)) return { reply: 'がんばって！わたし、ここで応援してるよ。', expression: 'joy' };
+  if (/休憩|休む|休みたい/.test(t)) return { reply: 'うんうん、休憩大事！少し目を休めてね。', expression: 'calm' };
+  if (/元気/.test(t)) return { reply: '元気だよ！あなたは元気？', expression: 'joy' };
   if (/[?？]$/.test(t)) return { reply: 'うーん、どうだろう。もう少し教えて？', expression: 'surprise' };
   const fallbacks = [
-    { reply: 'うん、聞いてるよ。', expression: 'calm' },
-    { reply: 'そうなんだ。', expression: 'joy' },
-    { reply: 'なるほどね。', expression: 'wink' },
+    { reply: 'うんうん、聞いてるよ！', expression: 'calm' },
+    { reply: 'そうなんだ！もっと聞かせて。', expression: 'joy' },
+    { reply: 'なるほどねー。', expression: 'wink' },
+    { reply: 'へえ、それでそれで？', expression: 'surprise' },
   ];
   return fallbacks[Math.floor(Math.random() * fallbacks.length)];
 }
@@ -181,7 +195,7 @@ async function init() {
     actor = await Souka.create(canvas, window.SOUKA_ASSET ? { bundle: window.SOUKA_ASSET } : { base: './model/' });
     actor.set({ view: state.view, expression: 'calm' });
     $('#loading').remove();
-    bubble('こんにちは。話しかけてね。');
+    bubble('やっほー！話しかけてね。');
     let prev = performance.now();
     const frame = (now) => {
       actor.render(Math.min((now - prev) / 1000, 0.1));
