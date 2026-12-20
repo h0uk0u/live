@@ -288,7 +288,7 @@ async function init() {
   };
 
   updateScene();
-  const setScene = () => { const h = new Date().getHours(); document.body.dataset.scene = h < 6 ? 'night' : h < 10 ? 'morning' : h < 17 ? 'day' : h < 20 ? 'evening' : 'night'; };
+  const setScene = () => { const h = new Date().getHours(); const scene = h < 6 ? 'night' : h < 10 ? 'morning' : h < 17 ? 'day' : h < 20 ? 'evening' : 'night'; document.body.dataset.scene = scene; const bg = window.SOUKA_BG && (window.SOUKA_BG[scene] || window.SOUKA_BG.day); if (bg) document.body.style.backgroundImage = `url(${bg})`; };
   setScene(); setInterval(setScene, 60000);
   setInterval(updateScene, 60000);
   setInterval(() => {
