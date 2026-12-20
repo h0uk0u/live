@@ -288,6 +288,8 @@ async function init() {
   };
 
   updateScene();
+  const setScene = () => { const h = new Date().getHours(); document.body.dataset.scene = h < 6 ? 'night' : h < 10 ? 'morning' : h < 17 ? 'day' : h < 20 ? 'evening' : 'night'; };
+  setScene(); setInterval(setScene, 60000);
   setInterval(updateScene, 60000);
   setInterval(() => {
     if (Date.now() - lastTalk > 5 * 60 * 1000) setExpression('drowsy');
