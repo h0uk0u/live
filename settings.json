@@ -1,0 +1,26 @@
+{
+  "sliders": {
+    "bangs": 0,
+    "blue": 0,
+    "breathe": 1,
+    "hair": 1.72,
+    "pitch": 0,
+    "red": 0,
+    "skirt": 1.23,
+    "tilt": 0,
+    "wind": 0,
+    "yaw": 0
+  },
+  "toggles": {
+    "auto": true,
+    "belt": true,
+    "follow": true,
+    "showL": true,
+    "showR": true
+  },
+  "view": "all",
+  "voice": {
+    "pitch": 1.15,
+    "rate": 1.05
+  }
+}

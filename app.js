@@ -88,6 +88,8 @@ function speak(text) {
   u.lang = 'ja-JP';
   const ja = speechSynthesis.getVoices().find((v) => v.lang && v.lang.startsWith('ja'));
   if (ja) u.voice = ja;
+  if (state.voicePitch) u.pitch = state.voicePitch;
+  if (state.voiceRate) u.rate = state.voiceRate;
   u.onstart = () => lipSync(text, estMs);
   u.onend = () => { clearInterval(speechTimer); if (actor) actor.setSpeech('rest'); };
   u.onerror = () => lipSync(text, estMs);
@@ -198,6 +200,17 @@ async function init() {
     actor = await Souka.create(canvas, window.SOUKA_ASSET ? { bundle: window.SOUKA_ASSET } : { base: './model/' });
     resize();
     actor.set({ view: state.view, expression: 'calm' });
+    // 空間「2Dバーチャルキャラクター」の調整を自動反映（settings.json）
+    fetch('settings.json', { cache: 'no-store' }).then((r) => r.ok ? r.json() : null).then((cfg) => {
+      if (!cfg) return;
+      const p = {};
+      for (const [k, v] of Object.entries(cfg.sliders || {})) if (typeof v === 'number') p[k] = v;
+      for (const [k, v] of Object.entries(cfg.toggles || {})) if (typeof v === 'boolean') p[k] = v;
+      if (cfg.view) { p.view = cfg.view; state.view = cfg.view;
+        document.querySelectorAll('#views button').forEach((b) => b.classList.toggle('on', b.dataset.view === cfg.view)); }
+      actor.set(p);
+      if (cfg.voice) { state.voicePitch = cfg.voice.pitch; state.voiceRate = cfg.voice.rate; }
+    }).catch(() => {});
     $('#loading').remove();
     bubble('やっほー！話しかけてね。');
     let prev = performance.now();
