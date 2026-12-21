@@ -167,7 +167,7 @@ p{font-size:.83rem;line-height:1.65}
 #cueStatus{white-space:pre-wrap}
 </style><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1b2436"></head>
 <body>
-<script src="studio/model.js"></script><script src="studio/bundle0.js"></script><script src="studio/bundle1.js"></script><script src="studio/bundle2.js"></script><script src="studio/bundle3.js"></script><script src="studio/bundle4.js"></script><script src="studio/bundle5.js"></script><script src="studio/bundle6.js"></script>
+<script src="studio/voicepack.js"></script><script src="studio/model.js"></script><script src="studio/bundle0.js"></script><script src="studio/bundle1.js"></script><script src="studio/bundle2.js"></script><script src="studio/bundle3.js"></script><script src="studio/bundle4.js"></script><script src="studio/bundle5.js"></script><script src="studio/bundle6.js"></script>
 <main id="app">
 <section id="stage" data-bg="room" aria-label="モデル表示">
   <div class="grid"></div><div class="astrolabe"></div><div class="foot"></div>
@@ -1819,7 +1819,9 @@ document.addEventListener('visibilitychange',()=>{
  }
  function init(){
   if(!window.CharacterStudio){setTimeout(init,200);return;}
-  window.CharacterStudio.connect(async msg=>rule(msg));
+  window.CharacterStudio.connect(async msg=>{const r=rule(msg);const vp=window.SOUKA_VOICEPACK||{};const url=vp[r.text];
+   if(url){r.speak=false;setTimeout(()=>{fetch(url).then(x=>x.blob()).then(b=>window.CharacterStudio.playAudio(b,{text:r.text,expression:r.expression,motion:r.motion,holdSec:6})).catch(()=>{})},350);}
+   return r;});
   fetch('settings.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(cfg=>{
     if(cfg&&window.CharacterStudio.loadConfig){try{window.CharacterStudio.loadConfig(cfg)}catch(e){}}
   }).catch(()=>{});
