@@ -1,4 +1,4 @@
-const CACHE='souka-pwa-v13';
+const CACHE='souka-pwa-v14';
 const ASSETS=[".", "index.html", "manifest.webmanifest", "icon.svg", "studio/model.js", "studio/voicepack.js", "studio/bundle0.js", "studio/bundle1.js", "studio/bundle2.js", "studio/bundle3.js", "studio/bundle4.js", "studio/bundle5.js", "studio/bundle6.js"];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
