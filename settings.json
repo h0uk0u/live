@@ -18,7 +18,7 @@
     "showL": true,
     "showR": true
   },
-  "view": "all",
+  "view": "bust",
   "voice": {
     "pitch": 1.15,
     "rate": 1.05
